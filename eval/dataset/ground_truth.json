@@ -1,0 +1,54 @@
+[
+  {
+    "file": "sample_invoice_01.pdf",
+    "expected": {
+      "invoiceNumber": "INV-2024-0001",
+      "invoiceDate": "2024-01-15",
+      "supplierName": "Acme Corporation",
+      "customerName": "Beta Industries LLC",
+      "subtotal": 100.00,
+      "tax": 10.00,
+      "total": 110.00,
+      "currency": "USD"
+    }
+  },
+  {
+    "file": "sample_invoice_02.pdf",
+    "expected": {
+      "invoiceNumber": "INV-2024-0002",
+      "invoiceDate": "2024-02-20",
+      "supplierName": "Globex Supplies Inc.",
+      "customerName": "Initech Corp",
+      "subtotal": 550.00,
+      "tax": 55.00,
+      "total": 605.00,
+      "currency": "USD"
+    }
+  },
+  {
+    "file": "sample_invoice_03_inconsistent.pdf",
+    "expected": {
+      "invoiceNumber": "INV-2024-0003",
+      "invoiceDate": "2024-03-05",
+      "supplierName": "Umbrella Trading Co",
+      "customerName": "Soylent Partners",
+      "subtotal": 600.00,
+      "tax": 60.00,
+      "total": 900.00,
+      "currency": "USD"
+    }
+  },
+  {
+    "file": "sample_invoice_04_scanned.pdf",
+    "expected": {
+      "invoiceNumber": "INV-2024-0004",
+      "invoiceDate": "2024-04-10",
+      "supplierName": "Stark Industries",
+      "customerName": "Wayne Enterprises",
+      "subtotal": 1000.00,
+      "tax": 100.00,
+      "total": 1100.00,
+      "currency": "USD"
+    }
+  }
+]

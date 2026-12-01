@@ -1,0 +1,107 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: docintel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docintel
+      POSTGRES_PASSWORD: docintel
+      POSTGRES_DB: docintel
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docs/migration.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docintel -d docintel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: docintel-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  python-ocr:
+    build: ./python-ocr
+    container_name: docintel-ocr
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MAX_IMAGE_DIMENSION=4000
+
+  backend-api:
+    build: ./backend
+    container_name: docintel-api
+    command: ["node", "dist/index.js"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      python-ocr:
+        condition: service_started
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://docintel:docintel@postgres:5432/docintel?schema=public
+      - REDIS_URL=redis://redis:6379
+      - OCR_SERVICE_URL=http://python-ocr:8000
+      - STORAGE_LOCAL_PATH=/data/uploads
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads:/data/uploads
+
+  backend-worker:
+    build: ./backend
+    container_name: docintel-worker
+    command: ["node", "dist/worker.js"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      python-ocr:
+        condition: service_started
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://docintel:docintel@postgres:5432/docintel?schema=public
+      - REDIS_URL=redis://redis:6379
+      - OCR_SERVICE_URL=http://python-ocr:8000
+      - STORAGE_LOCAL_PATH=/data/uploads
+    volumes:
+      - uploads:/data/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: docintel-frontend
+    restart: unless-stopped
+    environment:
+      # Server-only: read by the Next.js server (app/api/proxy route and
+      # Server Components), never exposed to the browser.
+      - API_BASE_URL=http://backend-api:4000
+      - API_KEY=change-me-dev-api-key
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend-api
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads:

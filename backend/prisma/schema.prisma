@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum FileType {
+  PDF
+  JPG
+  PNG
+  TIFF
+  XLSX
+  XLS
+  CSV
+}
+
+enum DocumentStatus {
+  UPLOADED
+  QUEUED
+  PROCESSING
+  EXTRACTING
+  VALIDATING
+  COMPLETED
+  NEEDS_REVIEW
+  FAILED
+}
+
+enum ExtractionMethod {
+  TEXT_LAYER
+  OCR
+  SPREADSHEET
+}
+
+enum IssueSeverity {
+  ERROR
+  WARNING
+}
+
+enum JobStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  FAILED
+}
+
+enum JobType {
+  PROCESS_DOCUMENT
+  REPROCESS_DOCUMENT
+  CROSS_VERIFY
+}
+
+// ───────────────────────────── Models ─────────────────────────────
+
+model Document {
+  id               String         @id @default(uuid())
+  originalFilename String
+  mimeType         String
+  fileType         FileType
+  sizeBytes        Int
+  storagePath      String
+  checksum         String // sha256, used for duplicate detection
+  status           DocumentStatus @default(UPLOADED)
+  pageCount        Int?
+  errorMessage     String?
+  // Denormalized plain-text blob of everything extracted from this document
+  // (OCR/text-layer text + spreadsheet cell text), kept in sync by the
+  // pipeline purely to back Postgres full-text keyword search.
+  searchText       String?
+
+  uploadedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  pages             Page[]
+  extraction        Extraction?
+  spreadsheetRows   SpreadsheetRow[]
+  validationIssues  ValidationIssue[]
+  jobs              ProcessingJob[]
+  corrections       Correction[]
+  crossChecksFrom   CrossVerification[] @relation("CrossCheckSource")
+  crossChecksTo     CrossVerification[] @relation("CrossCheckTarget")
+
+  @@index([checksum])
+  @@index([status])
+}
+
+model Page {
+  id              String           @id @default(uuid())
+  documentId      String
+  document        Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  pageNumber      Int
+  rawText         String?
+  ocrConfidence   Float?
+  method          ExtractionMethod
+  createdAt       DateTime         @default(now())
+
+  @@unique([documentId, pageNumber])
+}
+
+model SpreadsheetRow {
+  id         String   @id @default(uuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  sheetName  String
+  rowIndex   Int
+  data       Json
+  // Populated at ingestion time from the row's own columns (see
+  // sheet.service.ts#normalizeInvoiceRow) so cross-document verification can
+  // look up candidate rows with an indexed equality match instead of
+  // scanning every row's JSON payload.
+  invoiceNumberHint String?
+  createdAt  DateTime @default(now())
+
+  @@index([documentId, sheetName])
+  @@index([invoiceNumberHint])
+}
+
+model Extraction {
+  id             String   @id @default(uuid())
+  documentId     String   @unique
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  invoiceNumber  String?
+  invoiceDate    String?
+  supplierName   String?
+  customerName   String?
+  subtotal       Decimal? @db.Decimal(14, 2)
+  tax            Decimal? @db.Decimal(14, 2)
+  total          Decimal? @db.Decimal(14, 2)
+  currency       String?
+
+  // Per-field confidence (0-1) and the extraction method used, so the UI can
+  // explain *why* a value looks uncertain.
+  fieldConfidence Json?
+  extractionMethod String  // "heuristic" | "openai" | "anthropic"
+  rawModelOutput  Json?    // verbatim LLM/heuristic output for auditability
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lineItems   LineItem[]
+  corrections Correction[]
+}
+
+model LineItem {
+  id           String     @id @default(uuid())
+  extractionId String
+  extraction   Extraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  description  String?
+  quantity     Decimal?   @db.Decimal(14, 3)
+  unitPrice    Decimal?   @db.Decimal(14, 2)
+  lineTotal    Decimal?   @db.Decimal(14, 2)
+  confidence   Float?
+}
+
+model ValidationIssue {
+  id         String        @id @default(uuid())
+  documentId String
+  document   Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  severity   IssueSeverity
+  code       String
+  field      String?
+  message    String
+  createdAt  DateTime      @default(now())
+
+  @@index([documentId])
+}
+
+model CrossVerification {
+  id                 String   @id @default(uuid())
+  sourceDocumentId   String
+  sourceDocument     Document @relation("CrossCheckSource", fields: [sourceDocumentId], references: [id], onDelete: Cascade)
+  targetDocumentId   String
+  targetDocument     Document @relation("CrossCheckTarget", fields: [targetDocumentId], references: [id], onDelete: Cascade)
+  matchedOn          String // e.g. "invoiceNumber"
+  isConsistent       Boolean
+  discrepancies      Json
+  createdAt          DateTime @default(now())
+
+  @@unique([sourceDocumentId, targetDocumentId])
+}
+
+model Correction {
+  id           String      @id @default(uuid())
+  documentId   String
+  document     Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  extractionId String?
+  extraction   Extraction? @relation(fields: [extractionId], references: [id], onDelete: SetNull)
+  field        String
+  oldValue     String?
+  newValue     String
+  correctedBy  String?
+  correctedAt  DateTime    @default(now())
+}
+
+model ProcessingJob {
+  id         String    @id @default(uuid())
+  documentId String
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  bullJobId  String?
+  type       JobType
+  status     JobStatus @default(PENDING)
+  attempts   Int       @default(0)
+  error      String?
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([documentId])
+  @@index([status])
+}

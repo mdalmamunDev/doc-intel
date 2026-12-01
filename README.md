@@ -8,6 +8,18 @@ See `docs/ARCHITECTURE.md` for the full design (diagram, database schema, securi
 rationale), `docs/EVALUATION.md` for measured extraction accuracy/performance, and
 `docs/AI_PROMPTS.md` for the exact LLM prompt and AI-assisted-development disclosure.
 
+## Screenshots
+
+**Overview** — recent documents, their status, and live BullMQ queue depth:
+
+![Overview page](md/s1.png)
+
+**Document detail** — extracted fields with inline correction, line items, and Task 3 validation
+issues (here, a deliberately inconsistent sample invoice correctly flagged as `NEEDS_REVIEW` with a
+`TOTAL_MISMATCH` error and a low-confidence warning):
+
+![Document detail page](md/s2.png)
+
 ## Stack
 
 - **Backend API + worker**: Node.js, TypeScript, Express, Prisma, BullMQ (Redis-backed queue)

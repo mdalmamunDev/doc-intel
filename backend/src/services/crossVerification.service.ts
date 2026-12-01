@@ -1,7 +1,7 @@
 import { Extraction } from "@prisma/client";
-import { prisma } from "@/db/prisma";
-import { normalizeInvoiceRow } from "@/services/sheet.service";
-import { logger } from "@/utils/logger";
+import { prisma } from "../db/prisma";
+import { normalizeInvoiceRow } from "./sheet.service";
+import { logger } from "../utils/logger";
 
 const AMOUNT_TOLERANCE = 0.01;
 

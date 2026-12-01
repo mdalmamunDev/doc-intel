@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { prisma } from "@/db/prisma";
-import { redis } from "@/db/redis";
+import { prisma } from "../db/prisma";
+import { redis } from "../db/redis";
 
 export const healthRouter = Router();
 

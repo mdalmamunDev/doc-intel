@@ -2,16 +2,16 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
-import { config } from "@/config";
-import { logger } from "@/utils/logger";
-import { ensureVectorSchema } from "@/db/prisma";
-import { apiKeyAuth } from "@/middleware/auth.middleware";
-import { apiRateLimiter } from "@/middleware/rateLimit.middleware";
-import { errorHandler, notFoundHandler } from "@/middleware/error.middleware";
-import { documentRouter } from "@/routes/document.routes";
-import { jobRouter } from "@/routes/job.routes";
-import { searchRouter } from "@/routes/search.routes";
-import { healthRouter } from "@/routes/health.routes";
+import { config } from "./config";
+import { logger } from "./utils/logger";
+import { ensureVectorSchema } from "./db/prisma";
+import { apiKeyAuth } from "./middleware/auth.middleware";
+import { apiRateLimiter } from "./middleware/rateLimit.middleware";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
+import { documentRouter } from "./routes/document.routes";
+import { jobRouter } from "./routes/job.routes";
+import { searchRouter } from "./routes/search.routes";
+import { healthRouter } from "./routes/health.routes";
 
 export function createApp() {
   const app = express();

@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import multer from "multer";
 import { ZodError } from "zod";
-import { AppError } from "@/utils/errors";
-import { logger } from "@/utils/logger";
+import { AppError } from "../utils/errors";
+import { logger } from "../utils/logger";
 
 export function notFoundHandler(req: Request, res: Response): void {
   res.status(404).json({ error: { code: "NOT_FOUND", message: `No route for ${req.method} ${req.path}` } });

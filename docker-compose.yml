@@ -10,10 +10,15 @@ services:
       POSTGRES_PASSWORD: docintel
       POSTGRES_DB: docintel
     ports:
-      - "5432:5432"
+      # Host-side port only (for psql/Prisma Studio from your machine) — the
+      # app containers always reach Postgres over the internal Docker
+      # network at postgres:5432, unaffected by this mapping. Not the
+      # default 5432:5432 because dev machines commonly already have
+      # another Postgres (container or local install) bound to it; change
+      # the left-hand side freely if 5442 is also taken.
+      - "5442:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./docs/migration.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U docintel -d docintel"]
       interval: 5s
@@ -25,7 +30,10 @@ services:
     container_name: docintel-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      # Host-side port only (for redis-cli from your machine) — same
+      # reasoning as Postgres above; 6379 is the single most commonly
+      # already-bound local dev port for exactly this reason.
+      - "6399:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -46,7 +54,13 @@ services:
   backend-api:
     build: ./backend
     container_name: docintel-api
-    command: ["node", "dist/index.js"]
+    # Applies backend/prisma/migrations (creates "Document" and every other
+    # table) before starting the API — see backend/src/db/prisma.ts's
+    # ensureVectorSchema(), which runs next and depends on those tables
+    # already existing. Safe to run from both backend-api and backend-worker
+    # on every start: Prisma's migration engine takes an advisory lock, so
+    # concurrent `migrate deploy` calls serialize rather than race.
+    command: ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
     restart: unless-stopped
     depends_on:
       postgres:
@@ -69,7 +83,7 @@ services:
   backend-worker:
     build: ./backend
     container_name: docintel-worker
-    command: ["node", "dist/worker.js"]
+    command: ["sh", "-c", "npx prisma migrate deploy && node dist/worker.js"]
     restart: unless-stopped
     depends_on:
       postgres:

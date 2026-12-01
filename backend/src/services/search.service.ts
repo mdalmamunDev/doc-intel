@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { DocumentStatus, FileType, Prisma } from "@prisma/client";
-import { prisma } from "@/db/prisma";
-import { cacheWrap, cacheKeys, cacheTtl } from "@/services/cache.service";
-import { semanticSearch } from "@/services/embedding.service";
+import { prisma } from "../db/prisma";
+import { cacheWrap, cacheKeys, cacheTtl } from "./cache.service";
+import { semanticSearch } from "./embedding.service";
 
 export type SearchMode = "keyword" | "semantic" | "hybrid";
 

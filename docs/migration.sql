@@ -1,12 +1,25 @@
--- Bootstrap SQL for the parts of the schema Prisma does not manage natively
--- (the pgvector extension and the embedding table + its ANN index).
+-- DOCUMENTATION COPY. This is a reference snapshot of the schema bootstrap
+-- SQL for the parts Prisma's migration engine does not manage natively (the
+-- pgvector extension and the embedding table + its ANN index) — included
+-- for the "database schema" deliverable, so the full schema is readable in
+-- one place without needing to run anything.
 --
--- This file is:
---   1. Mounted into the Postgres container at /docker-entrypoint-initdb.d so it
---      runs once when the data volume is first created, AND
---   2. Re-applied idempotently by the backend on startup (see src/db/prisma.ts
---      -> ensureVectorSchema()), so `docker compose up` on an existing volume,
---      or a fresh `prisma migrate deploy`, both end up with the same schema.
+-- The SQL Claude actually executes at runtime is inlined in
+-- backend/src/db/prisma.ts (ensureVectorSchema(), kept in sync with this
+-- file by hand) rather than read from this path, because:
+--   1. It must run AFTER `prisma migrate deploy` has created the "Document"
+--      table (document_embeddings has a foreign key to it) — running this
+--      as a Postgres docker-entrypoint-initdb.d script, as an earlier
+--      version of this project did, runs it during Postgres's own
+--      first-time initialization, before the "Document" table exists at
+--      all, and fails with `relation "Document" does not exist`.
+--   2. The backend's Docker build context is `./backend` only, which does
+--      not include this repo-root `docs/` directory.
+--
+-- See backend/Dockerfile and the `start`/`start:worker` npm scripts for the
+-- actual startup order: `prisma migrate deploy` (applies
+-- backend/prisma/migrations/, creating "Document" and everything else) runs
+-- before the Node process (which calls ensureVectorSchema()) starts.
 --
 -- Everything below is safe to run multiple times.
 
@@ -17,7 +30,10 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- hashing embedding fallback; 1536 if EMBEDDINGS_PROVIDER=openai with
 -- text-embedding-3-small).
 CREATE TABLE IF NOT EXISTS document_embeddings (
-  document_id UUID PRIMARY KEY REFERENCES "Document"(id) ON DELETE CASCADE,
+  -- TEXT, not UUID: Prisma's "id String @id @default(uuid())" generates a
+  -- TEXT column holding a UUID-shaped string, not a native Postgres UUID
+  -- column (a type mismatch here makes the foreign key fail to be created).
+  document_id TEXT PRIMARY KEY REFERENCES "Document"(id) ON DELETE CASCADE,
   embedding   vector(256) NOT NULL,
   text_snippet TEXT NOT NULL,
   model       TEXT NOT NULL DEFAULT 'local-hashing-v1',

@@ -1,7 +1,7 @@
-import { config } from "@/config";
-import { cacheGet, cacheSet, cacheKeys, cacheTtl } from "@/services/cache.service";
-import { AppError } from "@/utils/errors";
-import { logger } from "@/utils/logger";
+import { config } from "../config";
+import { cacheGet, cacheSet, cacheKeys, cacheTtl } from "./cache.service";
+import { AppError } from "../utils/errors";
+import { logger } from "../utils/logger";
 
 export interface OcrPageResult {
   pageNumber: number;

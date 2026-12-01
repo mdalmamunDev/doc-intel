@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { FileType } from "@prisma/client";
-import { FileTooLargeError, UnsupportedFileTypeError } from "@/utils/errors";
-import { config } from "@/config";
+import { FileTooLargeError, UnsupportedFileTypeError } from "./errors";
+import { config } from "../config";
 
 /**
  * Security note: we never trust the client-supplied Content-Type or file

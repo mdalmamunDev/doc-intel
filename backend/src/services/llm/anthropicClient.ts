@@ -1,6 +1,6 @@
-import { config } from "@/config";
-import { AppError } from "@/utils/errors";
-import { EXTRACTION_SYSTEM_PROMPT, buildUserPrompt } from "@/services/llm/promptTemplate";
+import { config } from "../../config";
+import { AppError } from "../../utils/errors";
+import { EXTRACTION_SYSTEM_PROMPT, buildUserPrompt } from "./promptTemplate";
 
 function extractJsonBlock(text: string): string {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);

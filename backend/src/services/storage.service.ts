@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { v4 as uuid } from "uuid";
-import { config } from "@/config";
-import { sanitizeFilename } from "@/utils/fileguard";
+import { config } from "../config";
+import { sanitizeFilename } from "../utils/fileguard";
 
 export interface StoredFile {
   storagePath: string; // relative path used as the DB-persisted identifier

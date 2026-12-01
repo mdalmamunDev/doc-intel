@@ -1,9 +1,9 @@
 import { Job, Worker } from "bullmq";
-import { createRedisConnection } from "@/db/redis";
-import { DOCUMENT_QUEUE_NAME, DocumentJobData } from "@/queue/queue";
-import { runDocumentPipeline } from "@/pipeline/documentPipeline";
-import { prisma } from "@/db/prisma";
-import { logger } from "@/utils/logger";
+import { createRedisConnection } from "../db/redis";
+import { DOCUMENT_QUEUE_NAME, DocumentJobData } from "./queue";
+import { runDocumentPipeline } from "../pipeline/documentPipeline";
+import { prisma } from "../db/prisma";
+import { logger } from "../utils/logger";
 
 const CONCURRENCY = Number(process.env.WORKER_CONCURRENCY ?? 4);
 

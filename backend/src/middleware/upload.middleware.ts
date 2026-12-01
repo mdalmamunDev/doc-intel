@@ -1,5 +1,5 @@
 import multer from "multer";
-import { config } from "@/config";
+import { config } from "../config";
 
 /**
  * Buffers uploads in memory (bounded by MAX_UPLOAD_SIZE_MB) rather than

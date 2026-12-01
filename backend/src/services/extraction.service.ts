@@ -1,10 +1,10 @@
-import { config } from "@/config";
-import { cacheGet, cacheSet, cacheKeys, cacheTtl } from "@/services/cache.service";
-import { heuristicExtract } from "@/services/llm/heuristicExtractor";
-import { callOpenAiExtraction } from "@/services/llm/openaiClient";
-import { callAnthropicExtraction } from "@/services/llm/anthropicClient";
-import { invoiceExtractionSchema, InvoiceExtraction } from "@/schemas/invoice.schema";
-import { logger } from "@/utils/logger";
+import { config } from "../config";
+import { cacheGet, cacheSet, cacheKeys, cacheTtl } from "./cache.service";
+import { heuristicExtract } from "./llm/heuristicExtractor";
+import { callOpenAiExtraction } from "./llm/openaiClient";
+import { callAnthropicExtraction } from "./llm/anthropicClient";
+import { invoiceExtractionSchema, InvoiceExtraction } from "../schemas/invoice.schema";
+import { logger } from "../utils/logger";
 
 export interface ExtractionOutcome {
   data: InvoiceExtraction;

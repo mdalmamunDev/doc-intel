@@ -2,14 +2,14 @@ import { Request, Response } from "express";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { DocumentStatus, FileType } from "@prisma/client";
-import { prisma } from "@/db/prisma";
-import { storage } from "@/services/storage.service";
-import { detectFileType, assertWithinSizeLimit } from "@/utils/fileguard";
-import { enqueueDocumentProcessing } from "@/queue/queue";
-import { validateExtraction, requiresManualReview } from "@/services/validation.service";
-import { invalidateDocumentCaches, cacheWrap, cacheKeys, cacheTtl } from "@/services/cache.service";
-import { NotFoundError, ValidationFailedError } from "@/utils/errors";
-import { logger } from "@/utils/logger";
+import { prisma } from "../db/prisma";
+import { storage } from "../services/storage.service";
+import { detectFileType, assertWithinSizeLimit } from "../utils/fileguard";
+import { enqueueDocumentProcessing } from "../queue/queue";
+import { validateExtraction, requiresManualReview } from "../services/validation.service";
+import { invalidateDocumentCaches, cacheWrap, cacheKeys, cacheTtl } from "../services/cache.service";
+import { NotFoundError, ValidationFailedError } from "../utils/errors";
+import { logger } from "../utils/logger";
 
 export async function uploadDocuments(req: Request, res: Response): Promise<void> {
   const files = (req.files as Express.Multer.File[] | undefined) ?? [];
@@ -46,7 +46,19 @@ export async function uploadDocuments(req: Request, res: Response): Promise<void
           },
         });
 
-        await enqueueDocumentProcessing(document.id, "upload");
+        try {
+          await enqueueDocumentProcessing(document.id, "upload");
+        } catch (enqueueErr) {
+          // The Document row already exists at this point — if we don't mark
+          // it FAILED here, it's stuck in QUEUED forever with no job ever
+          // created for it. Returning its real ID (with status FAILED, not a
+          // generic REJECTED) means the user can recover it via
+          // POST /:id/reprocess from the UI instead of it silently vanishing.
+          const message = enqueueErr instanceof Error ? enqueueErr.message : String(enqueueErr);
+          logger.error({ err: enqueueErr, documentId: document.id }, "failed to enqueue processing job after document creation");
+          await prisma.document.update({ where: { id: document.id }, data: { status: "FAILED", errorMessage: message } });
+          return { originalFilename: file.originalname, documentId: document.id, status: "FAILED" as const, error: message };
+        }
 
         return { originalFilename: file.originalname, documentId: document.id, status: document.status, duplicateOfExistingUpload: false };
       } catch (err) {

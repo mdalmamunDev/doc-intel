@@ -1,6 +1,6 @@
 import IORedis, { Redis } from "ioredis";
-import { config } from "@/config";
-import { logger } from "@/utils/logger";
+import { config } from "../config";
+import { logger } from "../utils/logger";
 
 /**
  * A single shared ioredis connection used both as the BullMQ driver and as

@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import { JobStatus } from "@prisma/client";
-import { prisma } from "@/db/prisma";
-import { documentQueue } from "@/queue/queue";
-import { NotFoundError } from "@/utils/errors";
+import { prisma } from "../db/prisma";
+import { documentQueue } from "../queue/queue";
+import { NotFoundError } from "../utils/errors";
 
 const listJobsQuerySchema = z.object({
   documentId: z.string().uuid().optional(),

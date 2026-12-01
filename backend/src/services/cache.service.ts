@@ -1,5 +1,5 @@
-import { redis } from "@/db/redis";
-import { logger } from "@/utils/logger";
+import { redis } from "../db/redis";
+import { logger } from "../utils/logger";
 
 /**
  * Thin typed wrapper around Redis used for:

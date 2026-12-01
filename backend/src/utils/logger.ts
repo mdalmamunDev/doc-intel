@@ -1,5 +1,5 @@
 import pino from "pino";
-import { config } from "@/config";
+import { config } from "../config";
 
 export const logger = pino({
   level: config.isTest ? "silent" : config.isProduction ? "info" : "debug",

@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { uploadMiddleware } from "@/middleware/upload.middleware";
-import { uploadRateLimiter } from "@/middleware/rateLimit.middleware";
-import { uploadDocuments, listDocuments, getDocument, reprocessDocument, correctDocument } from "@/controllers/document.controller";
-import { asyncHandler } from "@/utils/asyncHandler";
+import { uploadMiddleware } from "../middleware/upload.middleware";
+import { uploadRateLimiter } from "../middleware/rateLimit.middleware";
+import { uploadDocuments, listDocuments, getDocument, reprocessDocument, correctDocument } from "../controllers/document.controller";
+import { asyncHandler } from "../utils/asyncHandler";
 
 export const documentRouter = Router();
 

@@ -1,5 +1,5 @@
 import { Queue, QueueEvents } from "bullmq";
-import { createRedisConnection } from "@/db/redis";
+import { createRedisConnection } from "../db/redis";
 
 export const DOCUMENT_QUEUE_NAME = "document-processing";
 
@@ -29,6 +29,9 @@ export async function enqueueDocumentProcessing(
   return documentQueue.add(
     "process",
     { documentId, reason },
-    { jobId: `${documentId}:${Date.now()}` },
+    // BullMQ job IDs become part of a Redis key (bull:<queue>:<jobId>), so a
+    // literal ":" in the ID breaks BullMQ's own key parsing — it rejects the
+    // job outright ("Custom Id cannot contain :").
+    { jobId: `${documentId}-${Date.now()}` },
   );
 }

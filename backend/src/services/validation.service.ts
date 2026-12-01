@@ -1,5 +1,5 @@
-import { prisma } from "@/db/prisma";
-import { InvoiceExtraction } from "@/schemas/invoice.schema";
+import { prisma } from "../db/prisma";
+import { InvoiceExtraction } from "../schemas/invoice.schema";
 
 export interface ValidationIssueInput {
   severity: "ERROR" | "WARNING";

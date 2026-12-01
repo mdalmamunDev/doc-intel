@@ -1,4 +1,4 @@
-import { EMPTY_EXTRACTION, InvoiceExtraction, LineItemExtraction } from "@/schemas/invoice.schema";
+import { EMPTY_EXTRACTION, InvoiceExtraction, LineItemExtraction } from "../../schemas/invoice.schema";
 
 /**
  * Deterministic, dependency-free extractor used when LLM_PROVIDER=heuristic

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
-import { config } from "@/config";
-import { UnauthorizedError } from "@/utils/errors";
+import { config } from "../config";
+import { UnauthorizedError } from "../utils/errors";
 
 /**
  * Simple shared-secret API key auth, sent as `x-api-key`. Good enough for an

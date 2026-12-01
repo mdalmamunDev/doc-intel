@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 import { DocumentStatus, FileType } from "@prisma/client";
-import { searchDocuments } from "@/services/search.service";
+import { searchDocuments } from "../services/search.service";
 
 const searchQuerySchema = z.object({
   q: z.string().trim().max(500).optional(),

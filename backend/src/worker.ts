@@ -1,6 +1,6 @@
-import { createDocumentWorker } from "@/queue/processor";
-import { ensureVectorSchema } from "@/db/prisma";
-import { logger } from "@/utils/logger";
+import { createDocumentWorker } from "./queue/processor";
+import { ensureVectorSchema } from "./db/prisma";
+import { logger } from "./utils/logger";
 
 async function main() {
   await ensureVectorSchema();

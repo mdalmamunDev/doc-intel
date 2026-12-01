@@ -1,7 +1,7 @@
-import { config } from "@/config";
-import { prisma } from "@/db/prisma";
-import { AppError } from "@/utils/errors";
-import { logger } from "@/utils/logger";
+import { config } from "../config";
+import { prisma } from "../db/prisma";
+import { AppError } from "../utils/errors";
+import { logger } from "../utils/logger";
 
 /**
  * Deterministic, dependency-free embedding used when EMBEDDINGS_PROVIDER=local

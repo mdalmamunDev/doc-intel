@@ -18,11 +18,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { extractPdfText } from "@/services/pdf.service";
-import { parseSpreadsheet } from "@/services/sheet.service";
-import { callOcrService } from "@/services/ocr.service";
-import { computeExtraction } from "@/services/extraction.service";
-import { InvoiceExtraction } from "@/schemas/invoice.schema";
+import { extractPdfText } from "../services/pdf.service";
+import { parseSpreadsheet } from "../services/sheet.service";
+import { callOcrService } from "../services/ocr.service";
+import { computeExtraction } from "../services/extraction.service";
+import { InvoiceExtraction } from "../schemas/invoice.schema";
 
 interface GroundTruthEntry {
   file: string;
@@ -186,7 +186,7 @@ async function main() {
   const datasetDir =
     dirArgIndex >= 0 && process.argv[dirArgIndex + 1]
       ? path.resolve(process.argv[dirArgIndex + 1])
-      : path.resolve(__dirname, "../../eval/dataset");
+      : path.resolve(__dirname, "../../../eval/dataset");
 
   const groundTruthPath = path.join(datasetDir, "ground_truth.json");
   if (!fs.existsSync(groundTruthPath)) {
@@ -206,7 +206,7 @@ async function main() {
     results.push(await evaluateDocument(datasetDir, entry));
   }
 
-  const resultsDir = path.resolve(__dirname, "../../eval/results");
+  const resultsDir = path.resolve(__dirname, "../../../eval/results");
   fs.mkdirSync(resultsDir, { recursive: true });
   fs.writeFileSync(path.join(resultsDir, "report.json"), JSON.stringify(results, null, 2));
   const markdown = buildMarkdownReport(results);

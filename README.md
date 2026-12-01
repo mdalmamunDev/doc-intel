@@ -39,7 +39,8 @@ docker compose up --build
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:4000 (send `x-api-key: <API_KEY from .env>`)
 - OCR microservice: http://localhost:8000
-- Postgres: localhost:5432 (user/pass `docintel`/`docintel`)
+- Postgres: localhost:5442 (user/pass `docintel`/`docintel`) — host port 5442, not the default 5432, since local dev machines commonly already have something bound to it; edit the port mapping in `docker-compose.yml` if 5442 also collides
+- Redis: localhost:6399 (same reasoning — 6379 is the single most commonly already-bound dev port)
 
 The backend and worker apply `docs/migration.sql` (pgvector extension + embedding table) idempotently
 on startup, in addition to Prisma's own schema (applied via `prisma migrate deploy` — see below).

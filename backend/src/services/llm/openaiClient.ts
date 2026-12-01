@@ -1,6 +1,6 @@
-import { config } from "@/config";
-import { AppError } from "@/utils/errors";
-import { EXTRACTION_SYSTEM_PROMPT, buildUserPrompt } from "@/services/llm/promptTemplate";
+import { config } from "../../config";
+import { AppError } from "../../utils/errors";
+import { EXTRACTION_SYSTEM_PROMPT, buildUserPrompt } from "./promptTemplate";
 
 /** Works against the OpenAI chat-completions API and anything that mirrors
  * it (Azure OpenAI, local gateways like Ollama/LM Studio/vLLM) — only the

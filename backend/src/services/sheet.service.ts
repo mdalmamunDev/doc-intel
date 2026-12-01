@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { AppError } from "@/utils/errors";
+import { AppError } from "../utils/errors";
 
 export interface SheetRow {
   sheetName: string;
